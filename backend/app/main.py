@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+import os
 
 from app.api.routes.health import router as health_router
 from app.api.routes.gateway import router as gateway_router
@@ -14,9 +15,26 @@ app = FastAPI(
     version="0.1.0",
 )
 
+cors_origins = ["http://localhost:5173"]
+
+
+def get_cors_origins() -> list[str]:
+    origins = ["http://localhost:5173"]
+    configured_cors_origins = os.getenv("ACTIONSHIELD_CORS_ORIGINS")
+    if configured_cors_origins:
+        origins.extend(
+            origin.strip()
+            for origin in configured_cors_origins.split(",")
+            if origin.strip()
+        )
+    return list(dict.fromkeys(origins))
+
+
+cors_origins = get_cors_origins()
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=list(dict.fromkeys(cors_origins)),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

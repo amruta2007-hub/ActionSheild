@@ -4,14 +4,16 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from app.database.database import DATABASE_PATH, database_session, init_database
+from app.database.database import database_session, get_database_path, init_database
 from app.security.sensitive_data import redact_sensitive_text
 
 
 class AgentRepository:
-    def __init__(self, database_path: Path = DATABASE_PATH) -> None:
-        self.database_path = database_path
-        init_database(database_path)
+    def __init__(self, database_path: Path | None = None) -> None:
+        self.database_path = (
+            database_path or get_database_path()
+        ).expanduser().resolve()
+        init_database(self.database_path)
 
     def ensure_conversation(
         self,

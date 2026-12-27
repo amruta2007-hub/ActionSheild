@@ -1,22 +1,37 @@
 import sqlite3
+import os
 from pathlib import Path
 from typing import Iterator
 from contextlib import contextmanager
 
 
-DATABASE_PATH = Path(__file__).resolve().parent / "actionshield.db"
+DEFAULT_DATABASE_PATH = Path(__file__).resolve().parent / "actionshield.db"
+
+
+def get_database_path() -> Path:
+    configured_path = os.getenv("ACTIONSHIELD_DATABASE_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return DEFAULT_DATABASE_PATH
+
+
+DATABASE_PATH = get_database_path()
 
 
 def get_connection() -> sqlite3.Connection:
-    connection = sqlite3.connect(DATABASE_PATH)
+    path = get_database_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(path)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
 
 @contextmanager
-def database_session(database_path: Path = DATABASE_PATH) -> Iterator[sqlite3.Connection]:
-    connection = sqlite3.connect(database_path)
+def database_session(database_path: Path | None = None) -> Iterator[sqlite3.Connection]:
+    path = (database_path or get_database_path()).expanduser().resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(path)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     try:
@@ -30,7 +45,7 @@ def database_session(database_path: Path = DATABASE_PATH) -> Iterator[sqlite3.Co
 
 
 def init_database(database_path: Path | None = None) -> None:
-    path = database_path or DATABASE_PATH
+    path = (database_path or get_database_path()).expanduser().resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     with database_session(path) as connection:
         connection.execute(

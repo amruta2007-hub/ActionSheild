@@ -170,6 +170,20 @@ cd backend
 python -m unittest discover -s tests -v
 ```
 
+### Deployment configuration
+
+The backend supports these environment variables:
+
+- `ACTIONSHIELD_CORS_ORIGINS`: comma-separated Vercel or other frontend origins.
+- `ACTIONSHIELD_DATABASE_PATH`: SQLite database file path.
+- `ACTIONSHIELD_APPROVER_KEY`: prototype approval secret. It must be set for approvals.
+
+Example Render start command:
+
+```text
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
 ### 2. Frontend
 
 Open another PowerShell terminal at the project root:
