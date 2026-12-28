@@ -11,6 +11,34 @@ from app.security.models import ActionRequest
 
 
 class AgentPlaygroundTests(unittest.TestCase):
+    def test_project_status_report_email_passes_to_gateway_as_internal(self) -> None:
+        with TemporaryDirectory() as directory:
+            database_path = Path(directory) / "actionshield.db"
+            gateway = ExecutionGateway(database_path)
+            gateway.request_execution = Mock(wraps=gateway.request_execution)
+            repository = AgentRepository(database_path)
+            service = AgentPlaygroundService(gateway, repository)
+
+            result = service.process_message(
+                "Send the project status report to "
+                "[reports@example.com](mailto:reports@example.com)"
+            )
+
+            self.assertIsNotNone(result["proposed_action"])
+            self.assertEqual(result["proposed_action"]["action_type"], "send_email")
+            self.assertEqual(
+                result["proposed_action"]["target_resource"],
+                "reports/project-status",
+            )
+            self.assertEqual(
+                result["proposed_action"]["recipient"],
+                "reports@example.com",
+            )
+            self.assertEqual(
+                result["proposed_action"]["data_classification"],
+                "internal",
+            )
+            gateway.request_execution.assert_called_once()
     def test_old_pending_record_without_instruction_uses_fallback(self) -> None:
         with TemporaryDirectory() as directory:
             database_path = Path(directory) / "actionshield.db"

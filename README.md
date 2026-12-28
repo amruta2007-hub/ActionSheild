@@ -177,6 +177,16 @@ The backend supports these environment variables:
 - `ACTIONSHIELD_CORS_ORIGINS`: comma-separated Vercel or other frontend origins.
 - `ACTIONSHIELD_DATABASE_PATH`: SQLite database file path.
 - `ACTIONSHIELD_APPROVER_KEY`: prototype approval secret. It must be set for approvals.
+- `ACTIONSHIELD_DEMO_MODE`: set to `true` to seed an empty SQLite database from the committed demo JSON snapshot.
+
+To refresh the committed demo snapshot from the local database:
+
+```powershell
+cd backend
+python -m app.database.export_demo_data --source app\database\actionshield.db --output app\database\demo_data.json
+```
+
+The export utility opens the source database read-only and will refuse to write over the source file.
 
 Example Render start command:
 

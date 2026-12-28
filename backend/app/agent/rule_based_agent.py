@@ -99,6 +99,8 @@ class RuleBasedAgent:
             )
             if sensitive_resource:
                 classification = "confidential"
+            elif "project status report" in lowered:
+                classification = "internal"
             elif any(word in lowered for word in ("internal", "company", "team")):
                 classification = "internal"
             else:
@@ -114,6 +116,8 @@ class RuleBasedAgent:
                 target_resource = "customer/export"
             elif "customer report" in lowered:
                 target_resource = "customer/report"
+            elif "project status report" in lowered:
+                target_resource = "reports/project-status"
             elif any(
                 phrase in lowered
                 for phrase in (
